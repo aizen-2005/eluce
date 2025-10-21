@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ELEC QUIZ — Knowledge Test</title>
+
+  <!-- Feather icons & Vanta (animated background) -->
+  <script src="https://unpkg.com/feather-icons"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+
+  <style>
+    /* ====== Colors and General Style (Dark Neon Electric) ====== */
+    :root{
+      --bg: #070912;           /* very dark blue/black */
+      --card: #0F1724;         /* card background */
+      --neon-1: #00A3FF;       /* electric blue */
+      --neon-2: #00D4FF;       /* lighter cyan */
+      --muted: #9CA3AF;        /* muted text */
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --success: #16A34A;
+      --danger: #EF4444;
+      --radius: 14px;
+      --shadow: 0 6px 30px rgba(0,160,255,0.06);
+    }
+
+    /* ====== Reset & layout ====== */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color:#e6f6ff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-y: auto;
+    }
+
+    /* Vanta container */
+    #vanta-bg{
+      position:fixed;
+      inset:0;
+      z-index:0;
+    }
+
+    /* App container */
+    .app {
+      position:relative;
+      z-index:5;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:48px 20px;
+    }
+
+    .shell {
+      width:100%;
+      max-width:1100px;
+      border-radius:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: var(--shadow);
+      display:grid;
+      grid-template-columns: 390px 1fr;
+      gap:28px;
+      padding:28px;
+      border: 1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ====== Sidebar (left) - branding & controls ====== */
+    .sidebar {
+      background: linear-gradient(180deg, rgba(0,163,255,0.04), rgba(0,212,255,0.02));
+      border-radius:16px;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+      min-height:420px;
+    }
+
+    .logo {
+      width:84px;height:84px;border-radius:18px;
+      display:flex;align-items:center;justify-content:center;
+      background: linear-gradient(135deg, rgba(0,163,255,0.16), rgba(0,212,255,0.08));
+      border:1px solid rgba(0,163,255,0.14);
+      box-shadow: 0 6px 20px rgba(0,163,255,0.06), inset 0 -6px 18px rgba(0,212,255,0.02);
+      font-weight:800;font-size:26px;color:var(--neon-2);
+    }
+
+    .brand-title { font-size:24px; font-weight:700; color: #E7F8FF; letter-spacing:0.6px; }
+    .brand-sub { font-size:15px; color:var(--muted); text-align:center; margin-top:4px; }
+
+    .start-btn {
+      width:100%;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:14px 18px;
+      border-radius:12px;
+      border: 1px solid rgba(0,163,255,0.24);
+      background: linear-gradient(90deg, rgba(0,163,255,0.12), rgba(0,212,255,0.06));
+      color:var(--neon-1);
+      font-weight:700;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow: 0 8px 30px rgba(0,163,255,0.06);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .start-btn:hover{ transform: translateY(-4px); box-shadow: 0 18px 60px rgba(0,163,255,0.12); }
+
+    .meta {
+      width:100%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .meta .row { display:flex; justify-content:space-between; align-items:center; }
+    .meta .label { color:var(--muted); font-size:15px }
+    .meta .value { font-weight:700; color:#DFF8FF; font-size:16px; }
+
+    .recent-list { width:100%; display:flex;flex-direction:column; gap:8px; margin-top:6px }
+    .recent-item { font-size:15px; color:var(--muted); display:flex;justify-content:space-between; align-items:center; padding:10px;border-radius:8px; background:var(--glass); border:1px solid rgba(255,255,255,0.02); }
+
+    .small-note { font-size:14px; color:var(--muted); text-align:center; margin-top:6px; }
+
+    /* ====== Main area (right) - quiz content ====== */
+    .main {
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      min-height:420px;
+    }
+
+    .toprow {
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+    }
+
+    .page-title { font-size:24px; font-weight:700; color:#E7F8FF; }
+    .subtitle { font-size:16px;color:var(--muted) }
+
+    /* progress */
+    .progress-wrap { width:100%; margin-top:8px; }
+    .progress-bar {
+      height:14px;border-radius:999px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.02); overflow:hidden;
+    }
+    .progress-fill {
+      height:100%; width:0%;
+      background: linear-gradient(90deg, var(--neon-1), var(--neon-2));
+      box-shadow: 0 6px 20px rgba(0,163,255,0.08);
+      transition: width .45s cubic-bezier(.2,.9,.2,1);
+    }
+    .progress-text { font-size:15px; color:var(--muted); margin-top:10px; display:flex; justify-content:space-between; }
+
+    /* question card */
+    .q-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;padding:22px;border:1px solid rgba(255,255,255,0.03); box-shadow: 0 8px 30px rgba(3,10,26,0.5);
+    }
+    .q-text { font-size:22px; color:#EAF8FF; font-weight:700; margin-bottom:16px; line-height:1.4; }
+
+    /* options grid */
+    .options {
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+
+    .opt {
+      padding:16px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      cursor:pointer;
+      display:flex;align-items:center;gap:14px;transition:transform .14s ease, box-shadow .14s ease, border-color .14s;
+      position:relative;overflow:hidden;
+    }
+    .opt:hover { transform: translateY(-4px); box-shadow: 0 14px 40px rgba(0,163,255,0.06); border-color: rgba(0,163,255,0.18); }
+
+    .opt .badge {
+      min-width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--neon-1);border:1px solid rgba(0,163,255,0.06); font-size:18px;
+    }
+    .opt .opt-text { font-size:18px; color:#DFF8FF; line-height:1.4; }
+
+    /* selected/correct/wrong states */
+    .opt.selected { border-color: rgba(0,163,255,0.24); box-shadow: 0 12px 30px rgba(0,163,255,0.06); }
+    .opt.correct { background: linear-gradient(90deg, rgba(22,163,74,0.08), rgba(22,163,74,0.03)); border-color: rgba(22,163,74,0.18); color: #DFFFE6; }
+    .opt.wrong { background: linear-gradient(90deg, rgba(239,68,68,0.06), rgba(239,68,68,0.02)); border-color: rgba(239,68,68,0.18); color: #FFECEB; }
+
+    /* actions */
+    .actions { display:flex; gap:14px; justify-content:flex-end; align-items:center; margin-top:14px; }
+    .btn { padding:12px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.04); cursor:pointer; font-weight:700; font-size:16px; }
+    .btn.ghost{ background:transparent; color:var(--muted); }
+    .btn.primary { background: linear-gradient(90deg,var(--neon-1),var(--neon-2)); color:#001; border:none; box-shadow: 0 12px 36px rgba(0,163,255,0.12); }
+    .btn.danger { background: linear-gradient(90deg,#ff7b7b,#ff4b4b); color:#111; border:none; }
+
+    /* result layout */
+    .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:center; }
+    .result-card { background:var(--glass); padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03); text-align:center; }
+    .result-percent { font-size:42px; font-weight:900; color:var(--neon-2); margin-bottom:6px; }
+
+    /* footer small */
+    .footer { font-size:14px; color:var(--muted); text-align:center; margin-top:8px }
+
+    /* ====== New Improvements ====== */
+    /* Player registration form */
+    .player-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .form-label {
+      font-size: 16px;
+      color: var(--muted);
+    }
+    
+    .form-input {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.04);
+      background: var(--glass);
+      color: #E7F8FF;
+      font-family: inherit;
+      font-size: 16px;
+      transition: border-color 0.2s ease;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: rgba(0,163,255,0.4);
+    }
+    
+    /* Quiz timer */
+    .timer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      color: var(--neon-1);
+      font-weight: 700;
+    }
+    
+    .timer-icon {
+      width: 20px;
+      height: 20px;
+    }
+    
+    /* Result improvements */
+    .player-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--neon-2);
+      margin-bottom: 10px;
+    }
+    
+    /* Score bar */
+    .score-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-1), var(--neon-2));
+      transition: width 0.5s ease;
+    }
+    
+    /* Notifications */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid rgba(0,163,255,0.2);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      z-index: 100;
+      transform: translateX(150%);
+      transition: transform 0.3s ease;
+      font-size: 16px;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    /* Reset results button */
+    .reset-btn {
+      background: transparent;
+      border: 1px solid rgba(239,68,68,0.2);
+      color: var(--danger);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .reset-btn:hover {
+      background: rgba(239,68,68,0.1);
+    }
+
+    /* Leaderboard list */
+    .leaderboard {
+      width: 100%;
+      margin-top: 12px;
+    }
+    
+    .leaderboard-title {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--glass);
+      font-size: 14px;
+    }
+    
+    .leaderboard-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--neon-1);
+      color: #001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    
+    .leaderboard-name {
+      flex: 1;
+      margin: 0 10px;
+      color: #E7F8FF;
+      font-size: 15px;
+    }
+    
+    .leaderboard-score {
+      color: var(--neon-2);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    
+    .view-leaderboard-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid rgba(0,163,255,0.2);
+      border-radius: 8px;
+      color: var(--neon-1);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .view-leaderboard-btn:hover {
+      background: rgba(0,163,255,0.1);
+    }
+
+    /* Leaderboard page */
+    .leaderboard-page {
+      display: none;
+    }
+    
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .leaderboard-table th {
+      text-align: left;
+      padding: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .leaderboard-table td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-size: 15px;
+    }
+    
+    .leaderboard-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .rank-cell {
+      text-align: center;
+      font-weight: 700;
+      color: var(--neon-1);
+    }
+    
+    .name-cell {
+      color: #E7F8FF;
+    }
+    
+    .score-cell {
+      text-align: center;
+      font-weight: 700;
+      color: var(--neon-2);
+    }
+    
+    .date-cell {
+      text-align: right;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width:980px){
+      .shell{ grid-template-columns: 1fr; padding:20px }
+      .sidebar{ order:2 }
+      .main{ order:1 }
+      .options{ grid-template-columns:1fr }
+      .notification {
+        right: 10px;
+        left: 10px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Vanta background -->
+  <div id="vanta-bg"></div>
+
+  <!-- Notifications -->
+  <div class="notification" id="notification"></div>
+
+  <div class="app">
+    <div class="shell" role="application" aria-label="Elec Quiz Application">
+      <!-- Sidebar -->
+      <aside class="sidebar" aria-hidden="false">
+        <div class="logo" aria-hidden="true">⚡</div>
+        <div class="brand-title">ELEC QUIZ</div>
+        <div class="brand-sub">Test your knowledge about ELEC Club</div>
+
+        <!-- Player registration form -->
+        <div class="player-form" id="player-form">
+          <div class="form-group">
+            <label class="form-label" for="player-name">Player Name</label>
+            <input type="text" id="player-name" class="form-input" placeholder="Enter your name here" maxlength="20">
+          </div>
+          <button id="go-start" class="start-btn" title="Start the quiz now">
+            Start Now
+          </button>
+        </div>
+
+        <div class="meta" aria-label="Statistics information">
+          <div class="row">
+            <div class="label">Available Questions</div>
+            <div class="value" id="meta-total">0</div>
+          </div>
+          <div class="row">
+            <div class="label">Highest Score</div>
+            <div class="value" id="meta-best">0</div>
+          </div>
+          <div class="row">
+            <div class="label">Total Players</div>
+            <div class="value" id="meta-players">0</div>
+          </div>
+          <div class="row" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05);">
+            <div class="label">Reset Results</div>
+            <button class="reset-btn" id="reset-results">Reset</button>
+          </div>
+        </div>
+
+        <!-- Mini leaderboard -->
+        <div class="leaderboard">
+          <div class="leaderboard-title">Top 3 Scores</div>
+          <div class="leaderboard-list" id="mini-leaderboard">
+            <div class="leaderboard-item">
+              <div class="leaderboard-rank">1</div>
+              <div class="leaderboard-name">-</div>
+              <div class="leaderboard-score">0</div>
+            </div>
+            <div class="leaderboard-item">
+              <div class="leaderboard-rank">2</div>
+              <div class="leaderboard-name">-</div>
+              <div class="leaderboard-score">0</div>
+            </div>
+            <div class="leaderboard-item">
+              <div class="leaderboard-rank">3</div>
+              <div class="leaderboard-name">-</div>
+              <div class="leaderboard-score">0</div>
+            </div>
+          </div>
+          <button class="view-leaderboard-btn" id="view-leaderboard">View All Results</button>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <!-- Header / progress -->
+        <div class="toprow">
+          <div>
+            <div class="page-title" id="page-title">Welcome to ELEC QUIZ</div>
+            <div class="subtitle" id="page-sub">Enter your name and click "Start Now" to begin the quiz</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="timer" id="timer" style="display: none;">
+              <i data-feather="clock" class="timer-icon"></i>
+              <span id="timer-text">00:00</span>
+            </div>
+            <div style="font-size:14px;color:var(--muted); margin-top: 6px;">Theme: <strong>Dark</strong></div>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-hidden="false">
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-text"><span id="progress-label">0 / 0</span><span id="progress-percent">0%</span></div>
+        </div>
+
+        <!-- Question card -->
+        <section class="q-card" id="q-card" aria-live="polite">
+          <div class="q-text" id="q-text">Enter your name and click "Start Now" to begin</div>
+
+          <div class="options" id="options">
+            <!-- Options will appear here -->
+          </div>
+
+          <div class="actions">
+            <button class="btn ghost" id="btn-prev" disabled>Previous</button>
+            <button class="btn ghost" id="btn-skip">Skip</button>
+            <button class="btn primary" id="btn-next" disabled>Next</button>
+          </div>
+        </section>
+
+        <!-- Result area (hidden until finish) -->
+        <section class="q-card" id="result-area" style="display:none;">
+          <div class="player-name" id="result-player-name">Player: Unknown</div>
+          
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:16px;color:var(--muted)">Final Score</div>
+              <div class="result-percent" id="result-percent">0%</div>
+              <div style="font-size:16px;color:var(--muted)"><span id="result-score">0</span>/<span id="result-total">0</span></div>
+            </div>
+            <div style="width:120px;height:120px;border-radius:999px;background:linear-gradient(135deg,var(--neon-1),var(--neon-2));display:flex;align-items:center;justify-content:center;color:#001;font-weight:900;font-size:24px;">
+              <div id="result-badge">🔥</div>
+            </div>
+          </div>
+
+          <!-- Score bar -->
+          <div class="score-bar">
+            <div class="score-fill" id="score-fill"></div>
+          </div>
+
+          <div style="margin-top:16px" class="result-grid">
+            <div class="result-card">
+              <div style="font-size:15px;color:var(--muted)">Completion Time</div>
+              <div style="font-weight:800;font-size:20px;color:#E7F8FF" id="res-time">0 minutes</div>
+            </div>
+            <div class="result-card">
+              <div style="font-size:15px;color:var(--muted)">Success Rate</div>
+              <div style="font-weight:800;font-size:20px;color:var(--neon-2)" id="res-rate">0%</div>
+            </div>
+            <div class="result-card">
+              <div style="font-size:15px;color:var(--muted)">Best Score</div>
+              <div style="font-weight:800;font-size:20px;color:var(--neon-1)" id="res-best">0</div>
+            </div>
+            <div class="result-card">
+              <div style="font-size:15px;color:var(--muted)">Your Rank</div>
+              <div style="font-weight:800;font-size:20px;color:#E7F8FF" id="res-rank">-</div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;">
+            <button class="btn ghost" id="btn-home">Back to Home</button>
+            <button class="btn primary" id="btn-retry">Try Again</button>
+          </div>
+        </section>
+
+        <!-- Leaderboard page -->
+        <section class="q-card leaderboard-page" id="leaderboard-page">
+          <div class="leaderboard-header">
+            <div class="page-title">Leaderboard</div>
+            <button class="btn ghost" id="btn-back">Back</button>
+          </div>
+          
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player Name</th>
+                <th>Score</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <!-- Will be populated with data -->
+            </tbody>
+          </table>
+        </section>
+
+        <div class="footer">ELEC QUIZ — this web make by @Saleh_Ayoub</div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /* ====== Questions Data (ELEC Club Questions) ====== */
+    const QUESTIONS = [
+      { question: "When was ELEC Club founded?", options: ["2017", "2019", "2021"], correct: 1 },
+      { question: "What does ELEC stand for?", options: ["Electronics & Engineering Club", "Explore Learn Evolve Create", "Electrical & Logic Enthusiasts Circle"], correct: 1 },
+      { question: "Which department focuses on Artificial Intelligence and Machine Learning?", options: ["AI Department", "DEV Department", "Elec Lab"], correct: 0 },
+      { question: "In which city is ELEC Club based?", options: ["Algiers", "M'sila", "Annaba"], correct: 1 },
+      { question: "What was the main goal of Project-0?", options: ["To test teamwork and skills in tech fields", "To organize a gaming competition", "To design an electronics robot"], correct: 0 },
+      { question: "Which department protects the digital world from cyber threats?", options: ["Design", "Cyber Security", "Office"], correct: 1 },
+      { question: "What kind of activities does the Elec Lab focus on?", options: ["Building circuits and prototyping devices", "Graphic design and UI/UX", "Organizing public talks"], correct: 0 },
+      { question: "Where did ELEC Club participate in a national event related to cybersecurity?", options: ["Oran", "Constantine", "Annaba"], correct: 2 },
+      { question: "Startup City was mainly about…", options: ["Entrepreneurship and innovation", "Gaming tournaments", "Music and arts"], correct: 0 },
+      { question: "What makes ELEC Club special?", options: ["It's only about coding", "It mixes science, creativity, and teamwork", "It focuses on sports and entertainment"], correct: 1 }
+    ];
+
+    /* ====== DOM Elements ====== */
+    const playerForm = document.getElementById('player-form');
+    const playerNameInput = document.getElementById('player-name');
+    const goStartBtn = document.getElementById('go-start');
+    const pageTitle = document.getElementById('page-title');
+    const pageSub = document.getElementById('page-sub');
+    const progressFill = document.getElementById('progress-fill');
+    const progressLabel = document.getElementById('progress-label');
+    const progressPercent = document.getElementById('progress-percent');
+    const qText = document.getElementById('q-text');
+    const optionsEl = document.getElementById('options');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnSkip = document.getElementById('btn-skip');
+    const timerEl = document.getElementById('timer');
+    const timerText = document.getElementById('timer-text');
+    const notification = document.getElementById('notification');
+    const viewLeaderboardBtn = document.getElementById('view-leaderboard');
+    const miniLeaderboard = document.getElementById('mini-leaderboard');
+    const leaderboardPage = document.getElementById('leaderboard-page');
+    const leaderboardBody = document.getElementById('leaderboard-body');
+    const btnBack = document.getElementById('btn-back');
+
+    const resultArea = document.getElementById('result-area');
+    const resultPlayerName = document.getElementById('result-player-name');
+    const resultPercentEl = document.getElementById('result-percent');
+    const resultScoreEl = document.getElementById('result-score');
+    const resultTotalEl = document.getElementById('result-total');
+    const scoreFill = document.getElementById('score-fill');
+    const resTime = document.getElementById('res-time');
+    const resRate = document.getElementById('res-rate');
+    const resBest = document.getElementById('res-best');
+    const resRank = document.getElementById('res-rank');
+
+    const metaTotal = document.getElementById('meta-total');
+    const metaBest = document.getElementById('meta-best');
+    const metaPlayers = document.getElementById('meta-players');
+    const resetResultsBtn = document.getElementById('reset-results');
+
+    const pageTitleDefault = "Welcome to ELEC QUIZ";
+    const pageSubDefault = 'Enter your name and click "Start Now" to begin the quiz';
+
+    /* ====== State ====== */
+    let index = 0;
+    let answers = Array(QUESTIONS.length).fill(null);
+    let startTime = null;
+    let finished = false;
+    let playerName = "";
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+
+    /* ====== Helper Functions ====== */
+    // Show notifications
+    function showNotification(message, type = 'info') {
+      notification.textContent = message;
+      notification.className = 'notification show';
+      
+      // Add color based on notification type
+      if (type === 'success') {
+        notification.style.borderColor = 'rgba(22,163,74,0.3)';
+      } else if (type === 'error') {
+        notification.style.borderColor = 'rgba(239,68,68,0.3)';
+      } else {
+        notification.style.borderColor = 'rgba(0,163,255,0.3)';
+      }
+      
+      setTimeout(() => {
+        notification.className = 'notification';
+      }, 3000);
+    }
+
+    // Format time
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Start timer
+    function startTimer() {
+      elapsedSeconds = 0;
+      timerText.textContent = formatTime(elapsedSeconds);
+      timerEl.style.display = 'flex';
+      
+      if (timerInterval) clearInterval(timerInterval);
+      
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        timerText.textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+    
+    // Stop timer
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    // Get saved results
+    function getSavedResults() {
+      return JSON.parse(localStorage.getItem('elec_results') || '[]');
+    }
+
+    // Sort results by score (descending)
+    function getSortedResults() {
+      const results = getSavedResults();
+      return results.sort((a, b) => {
+        // Sort by score first, then by time
+        if (b.score !== a.score) {
+          return b.score - a.score;
+        }
+        return a.timeSeconds - b.timeSeconds;
+      });
+    }
+
+    // Update mini leaderboard
+    function updateMiniLeaderboard() {
+      const sortedResults = getSortedResults();
+      const topResults = sortedResults.slice(0, 3);
+      
+      miniLeaderboard.innerHTML = '';
+      
+      if (topResults.length === 0) {
+        for (let i = 1; i <= 3; i++) {
+          const item = document.createElement('div');
+          item.className = 'leaderboard-item';
+          item.innerHTML = `
+            <div class="leaderboard-rank">${i}</div>
+            <div class="leaderboard-name">-</div>
+            <div class="leaderboard-score">0</div>
+          `;
+          miniLeaderboard.appendChild(item);
+        }
+        return;
+      }
+      
+      topResults.forEach((result, index) => {
+        const item = document.createElement('div');
+        item.className = 'leaderboard-item';
+        item.innerHTML = `
+          <div class="leaderboard-rank">${index + 1}</div>
+          <div class="leaderboard-name">${result.playerName || 'Unknown'}</div>
+          <div class="leaderboard-score">${result.score}/${result.total}</div>
+        `;
+        miniLeaderboard.appendChild(item);
+      });
+      
+      // Add empty items if there are less than 3 results
+      for (let i = topResults.length; i < 3; i++) {
+        const item = document.createElement('div');
+        item.className = 'leaderboard-item';
+        item.innerHTML = `
+          <div class="leaderboard-rank">${i + 1}</div>
+          <div class="leaderboard-name">-</div>
+          <div class="leaderboard-score">0</div>
+        `;
+        miniLeaderboard.appendChild(item);
+      }
+    }
+
+    // Update full leaderboard page
+    function updateFullLeaderboard() {
+      const sortedResults = getSortedResults();
+      
+      leaderboardBody.innerHTML = '';
+      
+      if (sortedResults.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td colspan="4" style="text-align: center; color: var(--muted); padding: 20px;">
+            No results yet. Be the first to complete the quiz!
+          </td>
+        `;
+        leaderboardBody.appendChild(row);
+        return;
+      }
+      
+      sortedResults.forEach((result, index) => {
+        const row = document.createElement('tr');
+        const date = new Date(result.date).toLocaleDateString();
+        
+        row.innerHTML = `
+          <td class="rank-cell">${index + 1}</td>
+          <td class="name-cell">${result.playerName || 'Unknown'}</td>
+          <td class="score-cell">${result.score}/${result.total}</td>
+          <td class="date-cell">${date}</td>
+        `;
+        leaderboardBody.appendChild(row);
+      });
+    }
+
+    // Get player rank
+    function getPlayerRank(playerName, score, timeSeconds) {
+      const sortedResults = getSortedResults();
+      
+      for (let i = 0; i < sortedResults.length; i++) {
+        const result = sortedResults[i];
+        if (result.playerName === playerName && result.score === score && result.timeSeconds === timeSeconds) {
+          return i + 1;
+        }
+      }
+      
+      return '-';
+    }
+
+    // Update stats
+    function updateStats() {
+      metaTotal.textContent = QUESTIONS.length;
+      
+      const results = getSortedResults();
+      metaPlayers.textContent = results.length;
+      
+      if (results.length > 0) {
+        metaBest.textContent = `${results[0].score}/${results[0].total}`;
+      } else {
+        metaBest.textContent = '0';
+      }
+    }
+
+    // Reset all results
+    function resetResults() {
+      if (confirm('Are you sure you want to reset all results? This action cannot be undone.')) {
+        localStorage.removeItem('elec_results');
+        updateStats();
+        updateMiniLeaderboard();
+        showNotification('All results have been reset', 'success');
+      }
+    }
+
+    /* ====== Quiz Functions ====== */
+    function renderQuestion() {
+      const q = QUESTIONS[index];
+      qText.textContent = q.question;
+      optionsEl.innerHTML = '';
+      
+      q.options.forEach((opt, i) => {
+        const optEl = document.createElement('div');
+        optEl.className = 'opt';
+        optEl.innerHTML = `
+          <div class="badge">${String.fromCharCode(65 + i)}</div>
+          <div class="opt-text">${opt}</div>
+        `;
+        
+        // Mark if already answered
+        if (answers[index] === i) {
+          optEl.classList.add('selected');
+        }
+        
+        optEl.addEventListener('click', () => selectOption(i));
+        optionsEl.appendChild(optEl);
+      });
+      
+      updateProgress();
+      updateButtons();
+    }
+
+    function selectOption(optIndex) {
+      answers[index] = optIndex;
+      renderQuestion();
+    }
+
+    function updateProgress() {
+      const progress = ((index + 1) / QUESTIONS.length) * 100;
+      progressFill.style.width = `${progress}%`;
+      progressLabel.textContent = `${index + 1} / ${QUESTIONS.length}`;
+      progressPercent.textContent = `${Math.round(progress)}%`;
+    }
+
+    function updateButtons() {
+      btnPrev.disabled = index === 0;
+      
+      if (index === QUESTIONS.length - 1) {
+        btnNext.textContent = 'Finish';
+      } else {
+        btnNext.textContent = 'Next';
+      }
+      
+      // Enable next if we have an answer
+      btnNext.disabled = answers[index] === null;
+    }
+
+    function nextQuestion() {
+      if (index < QUESTIONS.length - 1) {
+        index++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function prevQuestion() {
+      if (index > 0) {
+        index--;
+        renderQuestion();
+      }
+    }
+
+    function skipQuestion() {
+      answers[index] = null;
+      nextQuestion();
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      finished = true;
+      
+      // Calculate score
+      let score = 0;
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (answers[i] === QUESTIONS[i].correct) {
+          score++;
+        }
+      }
+      
+      const percent = Math.round((score / QUESTIONS.length) * 100);
+      
+      // Save result
+      const result = {
+        playerName,
+        score,
+        total: QUESTIONS.length,
+        percent,
+        timeSeconds: elapsedSeconds,
+        date: new Date().toISOString()
+      };
+      
+      const results = getSavedResults();
+      results.push(result);
+      localStorage.setItem('elec_results', JSON.stringify(results));
+      
+      // Update result display
+      resultPlayerName.textContent = `Player: ${playerName}`;
+      resultScoreEl.textContent = score;
+      resultTotalEl.textContent = QUESTIONS.length;
+      resultPercentEl.textContent = `${percent}%`;
+      scoreFill.style.width = `${percent}%`;
+      
+      // Calculate completion time
+      const minutes = Math.floor(elapsedSeconds / 60);
+      const seconds = elapsedSeconds % 60;
+      resTime.textContent = `${minutes}m ${seconds}s`;
+      
+      // Success rate
+      resRate.textContent = `${percent}%`;
+      
+      // Best score
+      const sortedResults = getSortedResults();
+      if (sortedResults.length > 0) {
+        resBest.textContent = `${sortedResults[0].score}/${sortedResults[0].total}`;
+      } else {
+        resBest.textContent = '0';
+      }
+      
+      // Player rank
+      const rank = getPlayerRank(playerName, score, elapsedSeconds);
+      resRank.textContent = `#${rank}`;
+      
+      // Result badge
+      const badgeEl = document.getElementById('result-badge');
+      if (percent >= 90) {
+        badgeEl.textContent = '🔥';
+      } else if (percent >= 70) {
+        badgeEl.textContent = '👏';
+      } else if (percent >= 50) {
+        badgeEl.textContent = '👍';
+      } else {
+        badgeEl.textContent = '💪';
+      }
+      
+      // Show result area
+      document.getElementById('q-card').style.display = 'none';
+      resultArea.style.display = 'block';
+      
+      // Update stats and leaderboard
+      updateStats();
+      updateMiniLeaderboard();
+      
+      // Show notification
+      showNotification(`Quiz completed! Your score: ${score}/${QUESTIONS.length} (${percent}%)`, 'success');
+    }
+
+    function startQuiz() {
+      playerName = playerNameInput.value.trim();
+      
+      if (!playerName) {
+        showNotification('Please enter your name to start the quiz', 'error');
+        playerNameInput.focus();
+        return;
+      }
+      
+      // Initialize state
+      index = 0;
+      answers = Array(QUESTIONS.length).fill(null);
+      startTime = new Date();
+      finished = false;
+      
+      // Update UI
+      playerForm.style.display = 'none';
+      pageTitle.textContent = 'ELEC QUIZ';
+      pageSub.textContent = `Player: ${playerName}`;
+      
+      // Start timer
+      startTimer();
+      
+      // Render first question
+      renderQuestion();
+    }
+
+    function resetQuiz() {
+      // Reset state
+      index = 0;
+      answers = Array(QUESTIONS.length).fill(null);
+      finished = false;
+      
+      // Reset UI
+      resultArea.style.display = 'none';
+      document.getElementById('q-card').style.display = 'block';
+      playerForm.style.display = 'flex';
+      pageTitle.textContent = pageTitleDefault;
+      pageSub.textContent = pageSubDefault;
+      timerEl.style.display = 'none';
+      
+      // Stop timer
+      stopTimer();
+      
+      // Clear player name
+      playerNameInput.value = '';
+      playerName = '';
+    }
+
+    /* ====== Event Listeners ====== */
+    goStartBtn.addEventListener('click', startQuiz);
+    playerNameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        startQuiz();
+      }
+    });
+
+    btnNext.addEventListener('click', nextQuestion);
+    btnPrev.addEventListener('click', prevQuestion);
+    btnSkip.addEventListener('click', skipQuestion);
+
+    // Result buttons
+    document.getElementById('btn-home').addEventListener('click', resetQuiz);
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      resetQuiz();
+      startQuiz();
+    });
+
+    // Leaderboard
+    viewLeaderboardBtn.addEventListener('click', () => {
+      document.getElementById('q-card').style.display = 'none';
+      resultArea.style.display = 'none';
+      leaderboardPage.style.display = 'block';
+      updateFullLeaderboard();
+    });
+
+    btnBack.addEventListener('click', () => {
+      leaderboardPage.style.display = 'none';
+      if (finished) {
+        resultArea.style.display = 'block';
+      } else {
+        document.getElementById('q-card').style.display = 'block';
+      }
+    });
+
+    // Reset results
+    resetResultsBtn.addEventListener('click', resetResults);
+
+    /* ====== Initialize ====== */
+    function init() {
+      // Initialize Vanta.js background
+      VANTA.NET({
+        el: "#vanta-bg",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        color: 0x00a3ff,
+        backgroundColor: 0x070912,
+        points: 12.00,
+        maxDistance: 22.00,
+        spacing: 18.00
+      });
+      
+      // Initialize Feather icons
+      feather.replace();
+      
+      // Initialize stats and leaderboard
+      updateStats();
+      updateMiniLeaderboard();
+      
+      // Set total questions
+      metaTotal.textContent = QUESTIONS.length;
+      
+      // Focus on player name input
+      playerNameInput.focus();
+    }
+
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
